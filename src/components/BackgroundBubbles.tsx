@@ -12,7 +12,7 @@ const BackgroundBubbles = () => {
   }));
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-[40] overflow-hidden">
+    <div className="fixed inset-0 pointer-events-none z-40 overflow-hidden">
       {bubbles.map((bubble) => (
         <motion.div
           key={bubble.id}
@@ -38,7 +38,7 @@ const BackgroundBubbles = () => {
             height: bubble.size,
             left: bubble.left,
           }}
-          className="absolute rounded-full border border-white/30 bg-gradient-to-br from-white/10 to-blue-400/10 shadow-[0_0_15px_rgba(255,255,255,0.1)] backdrop-blur-[1px] mix-blend-screen"
+          className="absolute rounded-full border border-white/30 bg-linear-to-br from-white/10 to-blue-400/10 shadow-[0_0_15px_rgba(255,255,255,0.1)] backdrop-blur-[1px] mix-blend-screen"
         />
       ))}
     </div>
