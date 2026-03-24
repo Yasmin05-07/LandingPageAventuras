@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "stats": {
+      "title": "Estadísticas",
+      "description": "Estadísticas globales del juego",
+      "type": "object",
+      "properties": {
+        "downloads": {
+          "type": "integer",
+          "description": "Número total de descargas"
+        }
+      },
+      "required": ["downloads"]
+    },
+    "messages": {
+      "title": "Mensajes de Contacto",
+      "description": "Mensajes enviados por los usuarios a través del formulario de contacto",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Nombre del remitente"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo electrónico del remitente"
+        },
+        "message": {
+          "type": "string",
+          "description": "Contenido del mensaje"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora de creación"
+        }
+      },
+      "required": ["name", "email", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/stats/global": {
+      "schema": "stats",
+      "description": "Documento único para estadísticas globales"
+    },
+    "/messages/{messageId}": {
+      "schema": "messages",
+      "description": "Colección de mensajes de contacto"
+    }
+  }
+}

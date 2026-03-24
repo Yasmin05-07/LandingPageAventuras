@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: stats
+    // Document ID: global
+    // Fields:
+    //   - downloads: number (required) - Total downloads count
+    //
+    // Collection: messages
+    // Document ID: {messageId}
+    // Fields:
+    //   - name: string (required, 1-100 chars)
+    //   - email: string (required, valid email)
+    //   - message: string (required, 1-1000 chars)
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "yasmin050702@gmail.com" && request.auth.token.email_verified == true) ||
+          (request.auth.token.email == "aventuraspoliglotas@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Stats Rules
+    match /stats/global {
+      allow read: if true;
+      allow update: if hasOnlyAllowedFields(['downloads']) &&
+                      request.resource.data.downloads is number &&
+                      request.resource.data.downloads == resource.data.downloads + 1;
+      allow create: if isAdmin();
+    }
+
+    // Messages Rules
+    match /messages/{messageId} {
+      allow create: if hasOnlyAllowedFields(['name', 'email', 'message', 'createdAt']) &&
+                      request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 &&
+                      isValidEmail(request.resource.data.email) &&
+                      request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1000 &&
+                      request.resource.data.createdAt is timestamp;
+      allow read, list, delete: if isAdmin();
+    }
+
+    // Users Rules (for RBAC)
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}
